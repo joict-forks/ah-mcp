@@ -1,0 +1,22 @@
+# Managed by fork-keeper (github.com/jorisdejosselin/fork-keeper).
+# Builds this fork from upstream plus .joict/patches; see .fork.yaml.
+name: fork-keeper
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  push:
+    branches: [joict]
+  pull_request:
+    branches: [joict]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+  packages: write
+
+jobs:
+  sync:
+    uses: jorisdejosselin/fork-keeper/.github/workflows/sync.yml@v1.0.0

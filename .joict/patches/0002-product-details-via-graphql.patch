@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: jorisdejosselin <joris@joict.nl>
+Date: Thu, 19 Nov 2026 13:03:09 +0100
+Subject: [PATCH 2/2] fix(products): use appie-go with the GraphQL product
+ details
+
+ah_get_product and ah_get_products_bulk returned 404 for every product: the
+AH API no longer serves /mobile-services/product/detail/v4/fir/{id}.
+appie-go fixed GetProduct on main (gwillem/appie-go#35, fetch through the
+FetchProductDetails GraphQL query) but has not tagged a release yet, so this
+pins the fix commit until it does.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ go.mod | 2 +-
+ go.sum | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/go.mod b/go.mod
+index 0d31b91..f4d151e 100644
+--- a/go.mod
++++ b/go.mod
+@@ -3,7 +3,7 @@ module github.com/mrserzhan/ah-mcp
+ go 1.23.0
+ 
+ require (
+-	github.com/gwillem/appie-go v0.0.12
++	github.com/gwillem/appie-go v0.0.13-0.20261108195832-40d42fcde481
+ 	github.com/mark3labs/mcp-go v0.45.0
+ )
+ 
+diff --git a/go.sum b/go.sum
+index 8ce4965..2d806e2 100644
+--- a/go.sum
++++ b/go.sum
+@@ -12,6 +12,8 @@ github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+ github.com/google/uuid v1.6.0/go.mod h1:TIyPZe4MgqvfeYDBFedMoGGpEw/LqOeaOT+nhxU+yHo=
+ github.com/gwillem/appie-go v0.0.12 h1:mQcuiHZf19rsxswMFIqCSYKJc+WZhV63oD2MZZsNsjk=
+ github.com/gwillem/appie-go v0.0.12/go.mod h1:HQRN+5VMvQ0YJPY2YcjFpdkS2Rzup6/CG2bbHEMyTxs=
++github.com/gwillem/appie-go v0.0.13-0.20261108195832-40d42fcde481 h1:8LOI1smVPclnX9JVmFhEz9NJkpmxw9pqyJdJRQryomk=
++github.com/gwillem/appie-go v0.0.13-0.20261108195832-40d42fcde481/go.mod h1:HQRN+5VMvQ0YJPY2YcjFpdkS2Rzup6/CG2bbHEMyTxs=
+ github.com/invopop/jsonschema v0.13.0 h1:KvpoAJWEjR3uD9Kbm2HWJmqsEaHt8lBUpd0qHcIi21E=
+ github.com/invopop/jsonschema v0.13.0/go.mod h1:ffZ5Km5SWWRAIN6wbDXItl95euhFz2uON45H2qjYt+0=
+ github.com/josharian/intern v1.0.0/go.mod h1:5DoeVV0s6jJacbCEi61lwdGj/aVlrQvzHFFd8Hwg//Y=
