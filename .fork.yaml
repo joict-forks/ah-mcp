@@ -10,6 +10,12 @@ patches:
     upstream: https://github.com/mrserzhan/ah-mcp/commit/d10ddf8e
   - file: 0002-product-details-via-graphql.patch
     why: Get product details through appie-go's GraphQL lookup instead of the REST endpoint that returns nothing.
+  - file: 0003-mcp-oauth-for-streamable-http.patch
+    why: >-
+      Gemini and ChatGPT only connect to MCP servers that offer standard MCP
+      OAuth; upstream only has a static token. With AH_MCP_PASSWORD set the
+      server is its own authorization server (discovery, dynamic client
+      registration, PKCE, password page), and AH_MCP_TOKEN keeps working.
 consumers:
   - where: home2673923/automation:argocd/ah-mcp.yaml
     what: release binary ah-mcp-linux-amd64, downloaded by the init container
