@@ -265,7 +265,7 @@ func registerRemoveFromShoppingList(s *server.MCPServer, deps Deps) {
 		mcp.WithTitleAnnotation("Albert Heijn: Remove from Shopping List"),
 		mcp.WithDescription(
 			"Remove one or more items from the Albert Heijn Boodschappenlijst. "+
-				"For product items pass product_ids; for free-text items pass names. "+
+				"For product items pass product_ids; for free-text items pass names (a product title also works). "+
 				"Get product_ids from ah_get_shopping_list.",
 		),
 		mcp.WithString("product_ids",
@@ -358,43 +358,24 @@ func registerRemoveFromShoppingList(s *server.MCPServer, deps Deps) {
 			removeByName[strings.ToLower(n)] = true
 		}
 
-		// Filter — keep items NOT in the remove sets.
-		type keepItem struct {
-			ProductID   int    `json:"productId,omitempty"`
-			Description string `json:"description,omitempty"`
-			Quantity    int    `json:"quantity"`
-			Type        string `json:"type"`
-			OriginCode  string `json:"originCode"`
-		}
-		var keepItems []keepItem
-		for _, it := range currentList.Items {
-			pid := it.ProductDetails.Product.WebshopID
-			desc := strings.ToLower(it.Description)
-			if removeByProductID[pid] || removeByName[desc] {
-				continue // drop this item
-			}
-			keepItems = append(keepItems, keepItem{
-				ProductID:   pid,
-				Description: it.Description,
-				Quantity:    it.Quantity,
-				Type:        it.Type,
-				OriginCode:  it.OriginCode,
-			})
-		}
-
-		// Build the removal PATCH payload — quantity 0 signals deletion on the v2 API.
+		// Build the removal PATCH payload: quantity 0 deletes an item on the v2 API.
+		// The API rejects items without strikeThrough ("Failed to read request"),
+		// so send the same fields as an add. Names match a free-text item's
+		// description or a product's title, ignoring case.
 		type removeItem struct {
-			ProductID   int    `json:"productId,omitempty"`
-			Description string `json:"description,omitempty"`
-			Quantity    int    `json:"quantity"`
-			Type        string `json:"type"`
-			OriginCode  string `json:"originCode"`
+			ProductID     int    `json:"productId,omitempty"`
+			Description   string `json:"description"`
+			Quantity      int    `json:"quantity"`
+			Type          string `json:"type"`
+			OriginCode    string `json:"originCode"`
+			StrikeThrough bool   `json:"strikeThrough"`
 		}
 		var removeItems []removeItem
 		for _, it := range currentList.Items {
 			pid := it.ProductDetails.Product.WebshopID
-			desc := strings.ToLower(it.Description)
-			if removeByProductID[pid] || removeByName[desc] {
+			byName := removeByName[strings.ToLower(it.Description)] ||
+				(it.ProductDetails.Product.Title != "" && removeByName[strings.ToLower(it.ProductDetails.Product.Title)])
+			if (pid > 0 && removeByProductID[pid]) || byName {
 				oc := it.OriginCode
 				if oc == "" {
 					oc = "PRD"
