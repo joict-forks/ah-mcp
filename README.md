@@ -90,6 +90,8 @@ Requires Go 1.23+.
 | `AH_TOKENS_PATH` | `~/.config/ah-mcp/tokens.json` | Override the XDG token storage path. Directory is created automatically (mode `0700`). File is written with mode `0600`. |
 | `AH_REMOTE` | `false` | Set to `true` to enable remote mode (same as `--remote` flag). Disables automatic browser opening on login. |
 | `AH_MCP_TOKEN` | *(unset)* | Secret token required to access the SSE server. When set, all requests must supply it via `Authorization: Bearer <token>` header or `?token=<token>` query parameter. Strongly recommended for public deployments. |
+| `AH_MCP_PASSWORD` | *(unset)* | Turns on MCP OAuth for `--transport streamable-http`, for clients that only support standard OAuth (Gemini, ChatGPT, claude.ai): discovery at `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`, dynamic client registration, PKCE, and a password page at `/oauth/authorize` that asks for this password. Access tokens last 1 hour, refresh tokens 90 days and rotate. `AH_MCP_TOKEN` keeps working alongside it. Route `/oauth/` and `/.well-known/` to the MCP port. |
+| `AH_OAUTH_STATE_PATH` | `oauth.json` next to the tokens file | Where registered clients and token hashes are kept (mode `0600`), so a restart does not log clients out. |
 
 Copy `.env.example` to `.env` and uncomment lines you want to change.
 

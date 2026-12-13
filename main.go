@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime/debug"
 	"strconv"
 	"strings"
@@ -145,7 +146,17 @@ func main() {
 			server.WithHeartbeatInterval(5*time.Second),
 		)
 		var handler http.Handler = httpSrv
-		if mcpToken != "" {
+		if password := os.Getenv("AH_MCP_PASSWORD"); password != "" {
+			// MCP OAuth (Gemini, ChatGPT, claude.ai); AH_MCP_TOKEN keeps working too.
+			oauthPath := envOr("AH_OAUTH_STATE_PATH", filepath.Join(parentDir(tokensPath), "oauth.json"))
+			oauth, err := newOAuthServer(baseURL, password, mcpToken, oauthPath)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "[Albert Heijn MCP] could not load OAuth state %s: %v\n", oauthPath, err)
+				os.Exit(1)
+			}
+			fmt.Fprintf(os.Stderr, "[Albert Heijn MCP] OAuth enabled (state: %s)\n", oauthPath)
+			handler = oauth.Handler(httpSrv)
+		} else if mcpToken != "" {
 			handler = simpleAuthMiddleware(mcpToken, httpSrv)
 		}
 		httpServer := &http.Server{Addr: addr, Handler: handler}
