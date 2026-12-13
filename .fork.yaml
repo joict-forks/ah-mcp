@@ -1,9 +1,7 @@
 # Managed by fork-keeper. Schema: https://github.com/jorisdejosselin/fork-keeper/blob/main/schema/fork.schema.json
 upstream: mrserzhan/ah-mcp
 why: >-
-  Product details from Albert Heijn's old REST endpoint come back empty, so
-  the MCP server cannot show nutrition and ingredients. Our patch fetches them
-  through appie-go's GraphQL lookup.
+  Product details from Albert Heijn's old REST endpoint come back empty, so the MCP server cannot show nutrition and ingredients. Our patch fetches them through appie-go's GraphQL lookup.
 patches:
   - file: 0001-backport-retry-typo-fix.patch
     why: Upstream commit d10ddf8 after v1.0.12; our patch builds on it. Drops out by itself once upstream releases it.
@@ -12,10 +10,9 @@ patches:
     why: Get product details through appie-go's GraphQL lookup instead of the REST endpoint that returns nothing.
   - file: 0003-mcp-oauth-for-streamable-http.patch
     why: >-
-      Gemini and ChatGPT only connect to MCP servers that offer standard MCP
-      OAuth; upstream only has a static token. With AH_MCP_PASSWORD set the
-      server is its own authorization server (discovery, dynamic client
-      registration, PKCE, password page), and AH_MCP_TOKEN keeps working.
+      Gemini and ChatGPT only connect to MCP servers that offer standard MCP OAuth; upstream only has a static token. With AH_MCP_PASSWORD set the server is its own authorization server (discovery, dynamic client registration, PKCE, password page), and AH_MCP_TOKEN keeps working.
+  - file: 0004-remove-shopping-list-items.patch
+    why: 'ah_remove_from_shopping_list always failed: the v2 PATCH rejects items without strikeThrough (400 "Failed to read request"). Send the same fields as an add, and let names match a product title as well as free-text items, so a voice assistant can remove what it added.'
 consumers:
   - where: home2673923/automation:argocd/ah-mcp.yaml
     what: release binary ah-mcp-linux-amd64, downloaded by the init container
